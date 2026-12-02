@@ -1,0 +1,130 @@
+================================================================================
+          CHAT SUMMARY - LF CLOUD DEBIAN 13 INSTALL
+================================================================================
+
+DATA: 02/12/2026 | USUARIO: consultorluisdev | SISTEMA: Debian 13
+
+================================================================================
+1. BACKUP LOCAL (JÁ CONCLUÍDO)
+================================================================================
+Local: /mnt/dados/backup/ (HDD 465.8 GB - NÃO TOCA!)
+Tamanho: ~350 MB em /mnt/dados/backup/debian13_*
+
+Pastas principais:
+  - debian13_projects/  <- 6 projetos .tar.gz (defesaERP, foodlink, etc.)
+  - debian13_databases/ <- 4 bancos .sql (lfcloud, defesa, modalink, foodlink)
+  - debian13_docker_volumes/ <- 4 .tar (volumes Docker)
+  - debian13_configs/   <- 4 arquivos .env (senhas/URLs)
+  - backup_manifest.txt <- Manual completo de restauração
+
+================================================================================
+2. REPOSITÓRIO GITHUB
+================================================================================
+URL: https://github.com/consultorluisdev/lf-cloud-debian13-backup
+
+Arquivos no repo:
+  - .gitignore           <- Ignora .venv, node_modules, .env, logs, build pastas
+  - backup_system.sh     <- Script de backup automático (77 linhas)
+  - restore_all.sh       <- Script TUDO-em-Um (restaura tudo em 1 comando)
+  - README.md            <- README do repositório
+
+COMANDOS PÓS-INSTALAÇÃO:
+
+  git clone https://github.com/consultorluisdev/lf-cloud-debian13-backup.git
+  cd lf-cloud-debian13-backup
+  ./restore_all.sh     <- Restaura TUDO automaticamente (7 passos)
+
+Etapas do restore_all.sh:
+  [1/7] Atualiza sistema apt
+  [2/7] Instala git, docker, pgadmin3, etc.
+  [3/7] Clona repositório GitHub
+  [4/7] Executa backup de apoio
+  [5/7] Restaura 6 projetos .tar.gz em /home/ubuntu-pc/lf-cloud/projects/
+  [6/7] Restaura 4 bancos PostgreSQL .sql
+  [7/7] Copia arquivos .env (AVISA: editar senhas/URLs depois!)
+
+================================================================================
+3. PARTITIONAMENTO SSD 480 GB
+================================================================================
+/dev/sda1 - 512 MB - EFI - /boot/efi
+/dev/sda2 - 32 GB  - ext4 - / (sistema operacional)
+/dev/sda3 - 150 GB - ext4 - /var (Docker, logs, bancos)
+/dev/sda4 - 277 GB - ext4 - /home (projetos)
+
+================================================================================
+4. HARDWARE & PERIFÉRICOS
+================================================================================
+SSD Atual: 111.8 GB (sda) - Ubuntu (vai embora ou fica?)
+SSD Novo:   480 GB (sda) - Debian 13 (instalação nova)
+HDD Dados:  465.8 GB (sdb) - /mnt/dados (SEMPRE - backups seguros!)
+PenDrive:   14.8 GB (sdc) - Ventoy + ISO Debian 13 netinst (758 MB)
+
+================================================================================
+5. O QUE NÃO MEXER (CRÍTICO)
+================================================================================
+❌ NUNCA tocar em /mnt/dados/ (backups estão lá seguros)
+❌ NUNCA tentar restaurar commits antigos de projetos do git (são ~319 MB, muito grande)
+✅ Fazer novo backup DEPOIS da instalação: ./backup_system.sh
+
+================================================================================
+6. O QUE AJUSTAR DEPOIS DA RODAR restore_all.sh
+================================================================================
+Editar estes arquivos copiados de /mnt/dados/backup/debian13_configs/:
+
+  • .env                                      <- Senhas/URLs gerais
+  • defesaERP.env                           <- Config DefensaERP
+  • modalink.env                            <- Config Modalink
+  • foodlink.env                            <- Config Foodlink
+
+⚠️ PRECISA AJUSTAR:
+  - POSTGRES_PASSWORD (senhas dos bancos de dados)
+  - JWT_KEY (chaves de assinatura)
+  - CORS_ALLOWED_ORIGINS (origens permitidas para API)
+  - DEFESA_IA_URL (URL da IA)
+  - VITE_API_URL (URL da frontend)
+
+================================================================================
+7. INICIAR CONTAINERS DOCKER DEPOIS
+================================================================================
+  cd /home/ubuntu-pc/lf-cloud/projects/defesaERP
+  docker-compose up -d
+
+Repetir para os outros projetos:
+  cd ../foodlink  && docker-compose up -d
+  cd ../modalink && docker-compose up -d
+
+Verificar status:
+  docker ps -a
+
+Testar acessos nos browsers:
+  • Portainer: http://localhost:9000
+  • PGAdmin:   http://localhost:5050
+  • APIs:      nas portas habituais (8080, 5173, etc.)
+
+================================================================================
+8. PASSO A PASO MANHÃ DE INSTALAÇÃO
+================================================================================
+1. Boot no pen drive Ventoy (Kingston 14.8 GB)
+2. Selecionar "Debian 13.8.0 amd64 netinst" no menu Ventoy
+3. Particionamento MANUAL no SSD 480 GB (4 partições)
+4. Instalar Debian 13 (usuário: ubuntu-pc, senha definida)
+5. Login no novo sistema
+6. git clone https://github.com/consultorluisdev/lf-cloud-debian13-backup.git
+7. cd lf-cloud-debian13-backup
+8. ./restore_all.sh
+9. Editar arquivos .env com senhas/URLs corretas
+10. cd projeto && docker-compose up -d (para cada um)
+11. docker ps -a (verificar se tudo rodando)
+12. Testar acessos nos browsers
+
+================================================================================
+⚠️ AVISO IMPORTANTE
+================================================================================
+Se adicionar novos dados DEPOPOIS do backup atual:
+  • Eles NÃO estarão no restore_all.sh atual
+  • SOLUÇÃO: Após configurado, rodar: ./backup_system.sh
+  • Isso criará um novo backup com seus dados novos
+
+================================================================================
+FIM DO CHAT SUMMARY
+================================================================================
